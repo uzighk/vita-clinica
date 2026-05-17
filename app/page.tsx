@@ -2,9 +2,10 @@
 
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CaretLeft, CaretRight, Plus, Clock, User, Stethoscope, CheckCircle, X as XIcon } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Plus, Clock, Stethoscope, ListBullets, GridFour } from "@phosphor-icons/react";
 import { Nav } from "@/components/Nav";
 import { AppointmentModal } from "@/components/AppointmentModal";
+import { MultiProView } from "@/components/MultiProView";
 import { useClinica } from "@/hooks/useClinica";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { Appointment, STATUS_META, APPOINTMENT_TYPES } from "@/lib/types";
@@ -30,12 +31,13 @@ function addDays(iso: string, n: number) {
 const HOURS = Array.from({ length: 12 }, (_, i) => 8 + i); // 08:00 - 19:00
 
 export default function AgendaPage() {
-  const { professionals, patients, appointments, loaded } = useClinica();
+  const { professionals, patients, appointments, loaded, updateAppointment } = useClinica();
   const isMobile = useIsMobile();
   const [date, setDate] = useState(isoFromDate(new Date()));
   const [profFilter, setProfFilter] = useState<string | null>(null);
   const [editing, setEditing] = useState<Appointment | null>(null);
-  const [newSlot, setNewSlot] = useState<{ date: string; startTime: string } | null>(null);
+  const [newSlot, setNewSlot] = useState<{ date: string; startTime: string; professionalId?: string } | null>(null);
+  const [view, setView] = useState<"painel" | "cronograma">("painel");
 
   const dayAppointments = useMemo(() => {
     return appointments
@@ -111,13 +113,30 @@ export default function AgendaPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => setNewSlot({ date, startTime: "08:00" })}
-          style={btnPrimary}
-        >
-          <Plus size={14} weight="bold" />
-          Novo agendamento
-        </button>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          {!isMobile && (
+            <div style={{
+              display: "flex", padding: 3, borderRadius: 10,
+              background: "#ffffff", border: "1px solid #e2e8f0",
+            }}>
+              <button onClick={() => setView("painel")} title="Painel multi-profissional" style={toggleBtn(view === "painel")}>
+                <GridFour size={13} weight={view === "painel" ? "duotone" : "regular"} />
+                Painel
+              </button>
+              <button onClick={() => setView("cronograma")} title="Cronograma do dia em lista" style={toggleBtn(view === "cronograma")}>
+                <ListBullets size={13} weight={view === "cronograma" ? "duotone" : "regular"} />
+                Cronograma
+              </button>
+            </div>
+          )}
+          <button
+            onClick={() => setNewSlot({ date, startTime: "08:00" })}
+            style={btnPrimary}
+          >
+            <Plus size={14} weight="bold" />
+            {isMobile ? "Novo" : "Novo agendamento"}
+          </button>
+        </div>
       </div>
 
       {/* Professional filter chips */}
@@ -149,7 +168,23 @@ export default function AgendaPage() {
         })}
       </div>
 
-      {/* Timeline */}
+      {/* Painel multi-profissional (desktop only when active) */}
+      {!isMobile && view === "painel" && (
+        <div style={{ flex: 1, overflow: "auto", padding: "20px 24px 28px" }}>
+          <MultiProView
+            appointments={appointments.filter((a) => a.date === date && (!profFilter || a.professionalId === profFilter))}
+            professionals={profFilter ? professionals.filter((p) => p.id === profFilter) : professionals}
+            patients={patients}
+            date={date}
+            onEdit={setEditing}
+            onCreate={(d) => setNewSlot(d)}
+            onReschedule={(id, data) => updateAppointment(id, data)}
+          />
+        </div>
+      )}
+
+      {/* Timeline (cronograma) */}
+      {(isMobile || view === "cronograma") ? (
       <div style={{ flex: 1, overflowY: "auto", padding: isMobile ? "16px 14px 24px" : "20px 24px 28px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           {HOURS.map((hour) => {
@@ -211,12 +246,14 @@ export default function AgendaPage() {
           })}
         </div>
       </div>
+      ) : null}
 
       <AppointmentModal
         open={!!editing || !!newSlot}
         appointment={editing}
         defaultDate={newSlot?.date}
         defaultTime={newSlot?.startTime}
+        defaultProfessionalId={newSlot?.professionalId}
         onClose={() => { setEditing(null); setNewSlot(null); }}
       />
     </div>
@@ -348,3 +385,15 @@ const btnPrimary: React.CSSProperties = {
   boxShadow: "0 6px 18px rgba(13,148,136,0.25)",
   whiteSpace: "nowrap", flexShrink: 0,
 };
+
+function toggleBtn(active: boolean): React.CSSProperties {
+  return {
+    display: "flex", alignItems: "center", gap: 6,
+    padding: "7px 12px", borderRadius: 8,
+    background: active ? "#f0fdfa" : "transparent",
+    border: active ? "1px solid #99f6e4" : "1px solid transparent",
+    color: active ? "#0f766e" : "#64748b",
+    fontSize: 11.5, fontWeight: active ? 600 : 500,
+    cursor: "pointer", whiteSpace: "nowrap",
+  };
+}

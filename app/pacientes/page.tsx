@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, MagnifyingGlass, PencilSimple, Trash, X, Envelope, Phone, Cake, ChatText, Check } from "@phosphor-icons/react";
+import { Plus, MagnifyingGlass, PencilSimple, Trash, X, Envelope, Phone, Cake, ChatText, Check, CaretRight } from "@phosphor-icons/react";
 import { Nav } from "@/components/Nav";
 import { useClinica } from "@/hooks/useClinica";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -29,6 +30,7 @@ function ageFromBirth(iso: string) {
 }
 
 export default function PacientesPage() {
+  const router = useRouter();
   const { patients, appointments, addPatient, updatePatient, deletePatient, loaded } = useClinica();
   const isMobile = useIsMobile();
   const [search, setSearch] = useState("");
@@ -115,6 +117,9 @@ export default function PacientesPage() {
                 <motion.div
                   key={p.id}
                   initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                  onClick={() => router.push(`/pacientes/${p.id}`)}
+                  whileHover={{ y: -1 }}
+                  transition={{ duration: 0.12 }}
                   style={{
                     background: "#ffffff", border: "1px solid #e2e8f0",
                     borderRadius: 12, padding: isMobile ? "14px" : "13px 16px",
@@ -123,6 +128,7 @@ export default function PacientesPage() {
                     flexDirection: isMobile ? "column" : "row",
                     alignItems: isMobile ? "stretch" : "center",
                     gap: isMobile ? 10 : 16,
+                    cursor: "pointer",
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
@@ -164,24 +170,25 @@ export default function PacientesPage() {
                       {apptCount} consulta{apptCount !== 1 ? "s" : ""}
                     </div>
 
-                    <div style={{ display: "flex", gap: 5 }}>
+                    <div style={{ display: "flex", gap: 5 }} onClick={(e) => e.stopPropagation()}>
                       {confirmDelete === p.id ? (
                         <>
-                          <button onClick={() => { deletePatient(p.id); setConfirmDelete(null); }} style={btnIconDanger}>
+                          <button onClick={(e) => { e.stopPropagation(); deletePatient(p.id); setConfirmDelete(null); }} style={btnIconDanger}>
                             <Check size={12} weight="bold" />
                           </button>
-                          <button onClick={() => setConfirmDelete(null)} style={btnIconNeutral}>
+                          <button onClick={(e) => { e.stopPropagation(); setConfirmDelete(null); }} style={btnIconNeutral}>
                             <X size={12} />
                           </button>
                         </>
                       ) : (
                         <>
-                          <button onClick={() => openEdit(p)} style={btnIconNeutral}>
+                          <button onClick={(e) => { e.stopPropagation(); openEdit(p); }} style={btnIconNeutral}>
                             <PencilSimple size={12} />
                           </button>
-                          <button onClick={() => setConfirmDelete(p.id)} style={btnIconNeutral}>
+                          <button onClick={(e) => { e.stopPropagation(); setConfirmDelete(p.id); }} style={btnIconNeutral}>
                             <Trash size={12} />
                           </button>
+                          {!isMobile && <CaretRight size={12} color="#cbd5e1" style={{ marginLeft: 4 }} />}
                         </>
                       )}
                     </div>

@@ -11,13 +11,14 @@ interface Props {
   appointment: Appointment | null;
   defaultDate?: string;
   defaultTime?: string;
+  defaultProfessionalId?: string;
   onClose: () => void;
 }
 
 const DURATIONS = [15, 30, 45, 60, 90];
 const STATUSES: AppointmentStatus[] = ["agendado", "confirmado", "atendido", "falta", "cancelado"];
 
-export function AppointmentModal({ open, appointment, defaultDate, defaultTime, onClose }: Props) {
+export function AppointmentModal({ open, appointment, defaultDate, defaultTime, defaultProfessionalId, onClose }: Props) {
   const { patients, professionals, addAppointment, updateAppointment, deleteAppointment } = useClinica();
   const editing = !!appointment;
 
@@ -44,7 +45,7 @@ export function AppointmentModal({ open, appointment, defaultDate, defaultTime, 
       setNotes(appointment.notes);
     } else {
       setPatientId("");
-      setProfessionalId(professionals[0]?.id ?? "");
+      setProfessionalId(defaultProfessionalId ?? professionals[0]?.id ?? "");
       setDate(defaultDate ?? "");
       setStartTime(defaultTime ?? "08:00");
       setDuration(30);
@@ -53,7 +54,7 @@ export function AppointmentModal({ open, appointment, defaultDate, defaultTime, 
       setNotes("");
     }
     setConfirmDelete(false);
-  }, [open, appointment, defaultDate, defaultTime, professionals]);
+  }, [open, appointment, defaultDate, defaultTime, defaultProfessionalId, professionals]);
 
   function handleSave() {
     if (!patientId || !professionalId || !date || !startTime) return;
