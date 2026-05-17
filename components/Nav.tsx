@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarBlank, Users, Heartbeat, ArrowsClockwise } from "@phosphor-icons/react";
+import { CalendarBlank, Users, Heartbeat, Stethoscope, ArrowsClockwise } from "@phosphor-icons/react";
 import { useClinica } from "@/hooks/useClinica";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
 const nav = [
   { href: "/", label: "Agenda", icon: CalendarBlank, match: (p: string) => p === "/" },
   { href: "/pacientes", label: "Pacientes", icon: Users, match: (p: string) => p.startsWith("/pacientes") },
+  { href: "/profissionais", label: "Profissionais", icon: Stethoscope, match: (p: string) => p.startsWith("/profissionais") },
 ];
 
 export function Nav() {

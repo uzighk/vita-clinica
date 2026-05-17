@@ -51,6 +51,19 @@ export function useClinica() {
 
   function commitPatients(next: Patient[]) { save(K_PATIENTS, next); setPatients(next); }
   function commitApps(next: Appointment[]) { save(K_APPS, next); setAppointments(next); }
+  function commitProfs(next: Professional[]) { save(K_PROFS, next); setProfessionals(next); }
+
+  function addProfessional(data: Omit<Professional, "id">) {
+    const p: Professional = { ...data, id: uid() };
+    commitProfs([...professionals, p]);
+    return p;
+  }
+  function updateProfessional(id: string, data: Partial<Professional>) {
+    commitProfs(professionals.map((p) => p.id === id ? { ...p, ...data } : p));
+  }
+  function deleteProfessional(id: string) {
+    commitProfs(professionals.filter((p) => p.id !== id));
+  }
 
   function addPatient(data: Omit<Patient, "id" | "createdAt">) {
     const p: Patient = { ...data, id: uid(), createdAt: Date.now() };
@@ -88,6 +101,7 @@ export function useClinica() {
   return {
     patients, professionals, appointments, loaded,
     addPatient, updatePatient, deletePatient,
+    addProfessional, updateProfessional, deleteProfessional,
     addAppointment, updateAppointment, deleteAppointment, setAppointmentStatus,
     resetData,
   };
