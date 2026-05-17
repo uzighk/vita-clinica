@@ -113,7 +113,10 @@ export default function AgendaPage() {
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div style={{
+          display: "flex", gap: 8, alignItems: "center",
+          width: isMobile ? "100%" : "auto",
+        }}>
           {!isMobile && (
             <div style={{
               display: "flex", padding: 3, borderRadius: 10,
@@ -131,10 +134,10 @@ export default function AgendaPage() {
           )}
           <button
             onClick={() => setNewSlot({ date, startTime: "08:00" })}
-            style={btnPrimary}
+            style={{ ...btnPrimary, flex: isMobile ? 1 : "0 0 auto", justifyContent: "center" }}
           >
             <Plus size={14} weight="bold" />
-            {isMobile ? "Novo" : "Novo agendamento"}
+            {isMobile ? "Novo agendamento" : "Novo agendamento"}
           </button>
         </div>
       </div>

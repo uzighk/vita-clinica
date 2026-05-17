@@ -147,12 +147,16 @@ export default function PatientDetailPage({ params }: { params: Promise<{ id: st
               )}
             </div>
 
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <a href={waLink()} target="_blank" rel="noreferrer" style={btnWhatsapp}>
+            <div style={{
+              display: "flex", gap: 8,
+              width: isMobile ? "100%" : "auto",
+              marginTop: isMobile ? 6 : 0,
+            }}>
+              <a href={waLink()} target="_blank" rel="noreferrer" style={{ ...btnWhatsapp, flex: isMobile ? 1 : "0 0 auto", justifyContent: "center" }}>
                 <WhatsappLogo size={14} weight="duotone" />
                 WhatsApp
               </a>
-              <button onClick={() => setShowNew(true)} style={btnPrimary}>
+              <button onClick={() => setShowNew(true)} style={{ ...btnPrimary, flex: isMobile ? 1 : "0 0 auto", justifyContent: "center" }}>
                 <Plus size={14} weight="bold" />
                 Agendar
               </button>
